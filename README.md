@@ -1,5 +1,7 @@
 # Evrmore Solo Pool
 
+![Evrmore Solo Pool](evrpool/static/pool-banner.jpg)
+
 A solo mining pool for [Evrmore](https://github.com/EvrmoreOrg/Evrmore) (EVR) on your own node: a stratum server for EvrProgPoW GPU miners and a page that shows them. Each miner logs in with its own Evrmore address, and a block it finds pays that address the reward, less the 10% miner dev fund that every Evrmore block pays. It is the app behind the Evrmore Solo Pool for umbrelOS, and runs anywhere next to an Evrmore Core mainnet node.
 
 The pool checks every share itself and sets each miner's difficulty (vardiff), so the page shows real hashrates, shares and best shares rather than what miners report.
@@ -52,4 +54,4 @@ python -m unittest discover -s tests -v
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The pool is a port of the Radiant Solo Pool. The Inter font in `evrpool/static/fonts` is under the SIL Open Font License. The Evrmore logomark (`evrpool/static/pool-icon.svg`) is from the Evrmore branding kit.
+MIT, see [LICENSE](LICENSE). The pool is a port of the Radiant Solo Pool. The Inter font in `evrpool/static/fonts` is under the SIL Open Font License. The pool icon and banner in `evrpool/static/` (`pool-icon.png`, `pool-banner.jpg`) are Evrmore Solo Pool artwork.
