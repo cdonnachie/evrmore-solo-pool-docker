@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evrmore Solo Pool</title>
+  <link rel="icon" href="pool-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pool.css">
+  <script src="celebrate.js" defer></script>
+  <script src="pool.js" defer></script>
+  <script src="pool-charts.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="pool-icon.svg" alt="" class="mark pool-mark">
+      <div>
+        <h1>Evrmore Solo Pool</h1>
+        <p class="sub"><span>Solo mining on your own node</span> <span id="network" class="badge" hidden></span></p>
+      </div>
+    </div>
+    <span id="pill" class="pill pill-wait">Connecting</span>
+  </header>
+
+  <main>
+    <div id="problem" class="card warning small" hidden></div>
+
+    <section class="card connect">
+      <h2>Connect your miners</h2>
+      <p class="muted">Point each EvrProgPoW miner at this pool. A block a miner finds pays the reward to the Evrmore address it logs in with; the 10% miner dev fund every Evrmore block carries goes to the fund.</p>
+      <dl class="pairs wide">
+        <dt>Pool</dt><dd><code id="url">–</code> <button class="copy" data-copy="url">Copy</button></dd>
+        <dt>Username</dt><dd><code>YOUR_EVR_ADDRESS.worker</code></dd>
+        <dt>Password</dt><dd><code>x</code> <span class="muted small">or <code>d=2</code> to start at difficulty 2</span></dd>
+      </dl>
+    </section>
+
+    <section class="tiles">
+      <div class="card tile"><p class="label">Pool hashrate</p><p class="mid" id="hashrate">–</p><p class="muted small">last 10 minutes</p></div>
+      <div class="card tile"><p class="label">Workers</p><p class="mid" id="workers">–</p><p class="muted small" id="shares"></p></div>
+      <div class="card tile"><p class="label">Expected time to a block</p><p class="mid" id="ttf">–</p><p class="muted small" id="ttf-note"></p></div>
+      <div class="card tile"><p class="label">Blocks found</p><p class="mid" id="found">–</p><p class="muted small" id="found-note"></p></div>
+    </section>
+
+    <section class="tiles two">
+      <div class="card tile">
+        <p class="label">Network</p>
+        <dl class="pairs">
+          <dt>Height</dt><dd class="mono" id="height">–</dd>
+          <dt>Difficulty</dt><dd class="mono" id="difficulty">–</dd>
+          <dt>Network hashrate</dt><dd class="mono" id="net-hashrate">–</dd>
+          <dt>Block reward</dt><dd class="mono" id="reward">–</dd>
+        </dl>
+      </div>
+      <div class="card tile">
+        <p class="label">Best share</p>
+        <dl class="pairs">
+          <dt>Since the last block</dt><dd class="mono" id="best-since">–</dd>
+          <dt>Of the network difficulty</dt><dd class="mono" id="best-pct">–</dd>
+          <dt>Best ever</dt><dd class="mono" id="best-ever">–</dd>
+          <dt>Found by</dt><dd class="mono small" id="best-by">–</dd>
+        </dl>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="workers">Workers</button>
+      <button role="tab" aria-selected="false" data-tab="charts">Charts</button>
+      <button role="tab" aria-selected="false" data-tab="blocks">Blocks found</button>
+      <button role="tab" aria-selected="false" data-tab="settings">Settings</button>
+    </nav>
+
+    <section class="card panel" id="tab-workers">
+      <div class="scroll">
+        <table class="peers">
+          <thead><tr><th>Worker</th><th>Miner</th><th class="num">Hashrate</th><th class="num">Difficulty</th><th class="num">Accepted</th><th class="num">Rejected</th><th class="num">Best share</th><th class="num">Last share</th></tr></thead>
+          <tbody id="worker-rows"><tr><td colspan="8" class="muted">No miners yet. Connect one with the details above.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card panel charts" id="tab-charts" hidden>
+      <div class="chart-bar">
+        <div class="seg" role="group" aria-label="Time range">
+          <button data-range="24h">24 hours</button><button data-range="7d">7 days</button>
+        </div>
+        <p class="muted small" id="charts-summary" aria-live="polite"></p>
+      </div>
+
+      <h2>Hashrate <span class="muted small" id="period-hash"></span></h2>
+      <p class="legend small" id="legend-hash"></p>
+      <div class="chart" id="chart-hash"></div>
+
+      <h2>Shares <span class="muted small" id="period-shares"></span></h2>
+      <p class="legend small" id="legend-shares"></p>
+      <div class="chart" id="chart-shares"></div>
+
+      <h2>Best share <span class="muted small" id="period-best"></span></h2>
+      <p class="legend small" id="legend-best"></p>
+      <div class="chart" id="chart-best"></div>
+
+      <p><button class="btn" id="charts-table-toggle">Show as table</button></p>
+      <div class="scroll" id="charts-table" hidden>
+        <table class="peers"><thead><tr id="chart-head"></tr></thead><tbody id="chart-rows"></tbody></table>
+      </div>
+      <p class="muted small chart-foot">Hashrate is worked out from the difficulty of the shares each worker sent. The best share chart has a log scale: each line up is ten times the difficulty, and a share reaching the dashed line is a block. Times are your local time; the last bar is the period still under way. History is kept for 7 days.</p>
+    </section>
+
+    <section class="card panel" id="tab-blocks" hidden>
+      <div class="scroll">
+        <table class="peers">
+          <thead><tr><th>Height</th><th>Status</th><th>Worker</th><th class="num">Reward</th><th>Hash</th><th class="num">Found</th></tr></thead>
+          <tbody id="block-rows"><tr><td colspan="6" class="muted">No blocks yet. Solo mining is a lottery: a block can come any time, or not for a long while.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="muted small blocks-note">A block's reward can be spent after 100 confirmations, about 100 minutes.</p>
+    </section>
+
+    <section class="card panel settings" id="tab-settings" hidden>
+      <form id="settings-form" novalidate>
+        <div class="setting">
+          <label for="s-name">Pool name</label>
+          <input type="text" id="s-name" maxlength="32" autocomplete="off" spellcheck="false">
+          <p class="muted small">Written into each block the pool finds, as <code id="tag-preview">/evrmore-solo/</code>. Up to 32 letters, digits, spaces, dots, dashes and underscores.</p>
+        </div>
+        <div class="setting">
+          <label for="s-start">Starting difficulty</label>
+          <input type="number" id="s-start" inputmode="decimal" step="any">
+          <p class="muted small">What a newly connected miner starts at; the pool then aims for a share about every 20 seconds. 0.5 suits a GPU of around 100 MH/s; vardiff moves it from there. A miner can ask for its own with <code>d=</code> in the password.</p>
+        </div>
+        <div class="settings-actions">
+          <button type="submit" class="primary" id="settings-save" disabled>Save</button>
+          <p class="small" id="settings-msg" role="status"></p>
+        </div>
+        <p class="muted small">Changes apply at once: the name from the next job, the difficulty to miners that connect afterwards.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="muted small">
+    <span id="updated">Not updated yet</span> · <a href="https://evrmorecoin.org" target="_blank" rel="noopener noreferrer">evrmorecoin.org</a>
+  </footer>
+</body>
+</html>

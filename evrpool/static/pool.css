@@ -1,0 +1,48 @@
+/* Pool page additions to the dashboard style.css */
+.connect h2 { margin-top: 0; }
+.connect .muted { max-width: 720px; }
+.tiles .label + .mid { margin-top: 2px; }
+.peers td strong { display: block; }
+.peers .addr { display: block; max-width: 18rem; overflow: hidden; text-overflow: ellipsis; }
+.peers tr.offline td { color: var(--muted); }
+.peers .hash { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
+.status { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.status-ok { background: rgba(0, 242, 242, 0.14); color: var(--accent); }
+.status-sync { background: rgba(46, 196, 244, 0.14); color: var(--accent-2); }
+.status-wait { background: rgba(245, 196, 81, 0.14); color: var(--warn); }
+.status-bad { background: rgba(255, 123, 114, 0.14); color: var(--bad); }
+.blocks-note { padding: 10px 0 14px; }
+.setting input[type="text"] { font: inherit; width: 220px; color: var(--ink); background: var(--night); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.setting input[type="text"]:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+#problem { margin: 0; }
+.pool-mark { border-radius: 10px; }
+
+/* The banner sits behind the connect card on wider screens, with the text on its dark left
+   side; on a phone the text would run into the pickaxes, so the card stays plain there */
+.connect-banner { display: none; }
+@media (min-width: 64rem) {
+  .connect { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 12 / 5; display: flex; flex-direction: column; justify-content: center; padding: 32px 36px; background: #000; }
+  .connect > :not(.connect-banner) { max-width: min(50%, 34rem); }
+  .connect h2 { font-size: 22px; margin-bottom: 6px; }
+  .connect::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0.35) 45%, transparent 60%); }
+  .connect-banner { display: block; position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
+}
+
+/* Charts tab */
+.panel.charts { padding: 18px 20px; }
+.panel.charts h2 { margin-top: 22px; }
+.legend { color: var(--muted); display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; margin: 4px 0 6px; }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+/* A block found: confetti over everything, a banner at the top, a badge on the row */
+.confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+.block-banner { position: fixed; z-index: 51; top: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px;
+  max-width: calc(100% - 32px); padding: 12px 14px 12px 18px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--accent);
+  color: var(--ink); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); animation: banner-in 0.35s ease-out; }
+.block-banner button { font: inherit; font-size: 20px; line-height: 1; color: var(--muted); background: none; border: 0; cursor: pointer; padding: 2px 6px; }
+.block-banner button:hover { color: var(--ink); }
+@keyframes banner-in { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.new-badge { display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+  background: var(--accent); color: #050a14; }
+@media (prefers-reduced-motion: reduce) { .block-banner { animation: none; } }
