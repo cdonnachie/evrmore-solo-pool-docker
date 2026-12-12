@@ -163,6 +163,8 @@ class Stats:
             "rejected": sum(w.rejected for w in self.workers.values()),
             "bestSinceBlock": self.best_since_block,
             "bestEver": self.best_ever,
+            # The list is cut to the latest 50; the count covers every block on the chain
             "blocks": self.blocks[:50],
+            "blocksFound": sum(b["status"] in ("pending", "mature") for b in self.blocks),
             "started": int(self.started),
         }

@@ -91,7 +91,7 @@
     $('ttf').textContent = ttf ? fmtSpan(ttf) : '–';
     $('ttf-note').textContent = ttf ? 'on average, at this hashrate' : 'once a miner is connected';
     const onChain = s.blocks.filter((b) => b.status === 'pending' || b.status === 'mature');
-    $('found').textContent = fmtInt(onChain.length);
+    $('found').textContent = fmtInt(s.blocksFound ?? onChain.length);
     $('found-note').textContent = onChain.length ? `last ${fmtAgo(onChain[0].time)}` : 'none yet';
 
     $('height').textContent = fmtInt(s.height);
