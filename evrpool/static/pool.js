@@ -45,6 +45,17 @@
     if (title) td.title = title;
     return td;
   }
+  const EXPLORER_BLOCK = 'https://evr.explorerhub.net/block/?blockhash=';
+  function linkCell(text, cls, href) {
+    const td = cell('', cls, text);
+    const a = document.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = text;
+    td.append(a);
+    return td;
+  }
   // For pool-charts.js
   window.poolFmt = { fmtInt, fmtHash, fmtDiff };
 
@@ -146,12 +157,14 @@
         badge.textContent = 'New';
         st.append(badge);
       }
+      // The explorer only knows blocks still on the chain
+      const onChain = b.status === 'pending' || b.status === 'mature';
       tr.append(
         cell(fmtInt(b.height), 'mono'),
         st,
         cell(shortWorker(b.worker), 'small', b.address),
         cell(fmtEvr(b.value), 'num'),
-        cell(b.hash, 'mono small hash', b.hash),
+        onChain ? linkCell(b.hash, 'mono small hash', EXPLORER_BLOCK + b.hash) : cell(b.hash, 'mono small hash', b.hash),
         cell(fmtAgo(b.time), 'num'),
       );
       return tr;
