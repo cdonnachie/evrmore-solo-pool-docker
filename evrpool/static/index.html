@@ -109,13 +109,28 @@
     </section>
 
     <section class="card panel" id="tab-blocks" hidden>
+      <div class="block-bar">
+        <div class="seg" id="block-show" role="group" aria-label="Which blocks to show">
+          <button data-show="chain" aria-pressed="true" title="Confirming and mature">On the chain<span></span></button><button data-show="off" aria-pressed="false" title="Stale, orphaned and rejected: another block at the same height won, or the node refused it">Off the chain<span></span></button><button data-show="all" aria-pressed="false">All<span></span></button>
+        </div>
+        <div class="seg" id="block-size" role="group" aria-label="Blocks per page">
+          <button data-size="10" aria-pressed="true">10</button><button data-size="25" aria-pressed="false">25</button><button data-size="50" aria-pressed="false">50</button>
+        </div>
+      </div>
       <div class="scroll">
         <table class="peers">
           <thead><tr><th>Height</th><th>Status</th><th>Worker</th><th class="num">Reward</th><th>Hash</th><th class="num">Found</th></tr></thead>
           <tbody id="block-rows"><tr><td colspan="6" class="muted">No blocks yet. Solo mining is a lottery: a block can come any time, or not for a long while.</td></tr></tbody>
         </table>
       </div>
-      <p class="muted small blocks-note">A block's reward can be spent after 100 confirmations, about 100 minutes.</p>
+      <nav class="pager" id="block-pager" aria-label="Pages of blocks found" hidden>
+        <button class="btn" id="block-newest" title="Newest blocks">« Newest</button>
+        <button class="btn" id="block-newer">‹ Newer</button>
+        <span class="small muted" id="block-range" aria-live="polite"></span>
+        <button class="btn" id="block-older">Older ›</button>
+        <button class="btn" id="block-oldest" title="Oldest blocks">Oldest »</button>
+      </nav>
+      <p class="muted small blocks-note"><span id="earned"></span>A block's reward can be spent after 100 confirmations, about 100 minutes.</p>
     </section>
 
     <section class="card panel settings" id="tab-settings" hidden>

@@ -12,6 +12,16 @@
 .status-wait { background: rgba(245, 196, 81, 0.14); color: var(--warn); }
 .status-bad { background: rgba(255, 123, 114, 0.14); color: var(--bad); }
 .blocks-note { padding: 10px 0 14px; }
+.block-bar { padding: 14px 0 6px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
+.block-bar #block-size::before { content: "Per page"; align-self: center; padding: 0 10px; font-size: 13px; color: var(--muted); border-right: 1px solid var(--line); }
+.block-bar .seg button { white-space: nowrap; }
+.block-bar .seg button span { font-weight: 400; color: var(--muted); }
+@media (max-width: 40rem) { .block-bar .seg button { padding: 6px 8px; } }
+.pager { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 12px 0 0; }
+.pager .btn { padding: 5px 11px; }
+.pager .btn:disabled { color: var(--muted); border-color: var(--line); cursor: default; opacity: 0.5; }
+.pager span { min-width: 11rem; text-align: center; }
+@media (max-width: 40rem) { .pager { gap: 6px; } .pager span { order: -1; flex-basis: 100%; } .pager .btn { padding: 5px 8px; } }
 .setting input[type="text"] { font: inherit; width: 220px; color: var(--ink); background: var(--night); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
 .setting input[type="text"]:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
 #problem { margin: 0; }

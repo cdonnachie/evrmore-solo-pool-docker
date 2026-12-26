@@ -234,6 +234,49 @@ class Shares(unittest.TestCase):
             self.submit(s, "2", bytes(32), 6)
 
 
+class BlockPages(unittest.TestCase):
+    def stats(self):
+        return Stats(os.path.join(tempfile.mkdtemp(), "pool.json"))
+
+    def test_pages_newest_first(self):
+        stats = self.stats()
+        w = stats.worker("addr.rig", "addr")
+        for h in range(1, 138):
+            stats.block(w, h, "%064x" % h, 100, "pending", None)
+        p1 = stats.blocks_page(1, 50)
+        self.assertEqual((p1["page"], p1["pages"], p1["total"], len(p1["blocks"])), (1, 3, 137, 50))
+        self.assertEqual(p1["blocks"][0]["height"], 137)
+        p3 = stats.blocks_page(3, 50)
+        self.assertEqual([b["height"] for b in p3["blocks"]], list(range(37, 0, -1)))
+        # Out of range pages are clamped
+        self.assertEqual(stats.blocks_page(99, 50)["page"], 3)
+        self.assertEqual(stats.blocks_page(0, 50)["page"], 1)
+        empty = self.stats().blocks_page(1, 50)
+        self.assertEqual((empty["page"], empty["pages"], empty["blocks"]), (1, 1, []))
+
+    def test_filter_on_and_off_the_chain(self):
+        stats = self.stats()
+        w = stats.worker("addr.rig", "addr")
+        statuses = ["pending", "stale", "mature", "orphaned", "stale", "rejected", "mature"] * 20
+        for h, status in enumerate(statuses):
+            stats.block(w, h, "%064x" % h, 100, status, None)
+        chain = stats.blocks_page(1, 50, "chain")
+        self.assertEqual(chain["counts"], {"all": 140, "chain": 60, "off": 80})
+        self.assertEqual((chain["total"], chain["pages"]), (60, 2))
+        self.assertTrue(all(b["status"] in ("pending", "mature") for b in chain["blocks"]))
+        off = stats.blocks_page(2, 50, "off")
+        self.assertEqual((off["total"], len(off["blocks"])), (80, 30))
+        self.assertTrue(all(b["status"] in ("stale", "orphaned", "rejected") for b in off["blocks"]))
+        self.assertEqual(stats.blocks_page(1, 50, "bogus")["show"], "all")
+
+    def test_earned(self):
+        stats = self.stats()
+        w = stats.worker("addr.rig", "addr")
+        for h, status in enumerate(["pending", "mature", "stale", "rejected", "mature"]):
+            stats.block(w, h, "%064x" % h, 100, status, None)
+        self.assertEqual(stats.summary(0)["earned"], {"pending": 100, "mature": 200})
+
+
 class HistoryTests(unittest.TestCase):
     def test_series_and_reload(self):
         from evrpool.history import History

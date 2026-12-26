@@ -103,7 +103,12 @@
     $('ttf-note').textContent = ttf ? 'on average, at this hashrate' : 'once a miner is connected';
     const onChain = s.blocks.filter((b) => b.status === 'pending' || b.status === 'mature');
     $('found').textContent = fmtInt(s.blocksFound ?? onChain.length);
-    $('found-note').textContent = onChain.length ? `last ${fmtAgo(onChain[0].time)}` : 'none yet';
+    const earned = s.earned || { pending: 0, mature: 0 };
+    const earnedAll = earned.pending + earned.mature;
+    $('found-note').textContent = onChain.length ? `${fmtEvr(earnedAll)} · last ${fmtAgo(onChain[0].time)}` : 'none yet';
+    $('found-note').title = onChain.length ? `${fmtEvr(earned.mature)} mature, ${fmtEvr(earned.pending)} confirming` : '';
+    $('earned').textContent = earnedAll
+      ? `Earned ${fmtEvr(earnedAll)}: ${fmtEvr(earned.mature)} mature, ${fmtEvr(earned.pending)} confirming. ` : '';
 
     $('height').textContent = fmtInt(s.height);
     $('difficulty').textContent = fmtDiff(s.difficulty);
@@ -142,7 +147,85 @@
 
     // Only blocks on the chain are news; a stale or rejected one is not worth a party
     if (party) party.check(s.blocks.filter((b) => b.status === 'pending' || b.status === 'mature'));
-    const brows = s.blocks.map((b) => {
+  }
+
+  // Blocks found, a page at a time (10 unless chosen otherwise) from /api/blocks, reloaded with
+  // each poll while the tab is open so statuses keep up. A new block moves every row one place
+  // down the pages. The filter starts on blocks on the chain.
+  const SIZES = [10, 25, 50];
+  const SHOW_KEY = 'evrmore-solo-pool-blocks-show';
+  const SIZE_KEY = 'evrmore-solo-pool-blocks-size';
+  let blockPage = 1;
+  let blockPages = 1;
+  let blockShow = 'chain';
+  let blockSize = 10;
+  try {
+    blockShow = localStorage.getItem(SHOW_KEY) || 'chain';
+    blockSize = Number(localStorage.getItem(SIZE_KEY)) || 10;
+  } catch {}
+  if (!SIZES.includes(blockSize)) blockSize = 10;
+  function renderSize() {
+    document.querySelectorAll('#block-size button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.size) === blockSize)));
+  }
+  document.querySelectorAll('#block-size button').forEach((b) => b.addEventListener('click', () => {
+    // Keep the first row in view on the new page size
+    const firstRow = (blockPage - 1) * blockSize;
+    blockSize = Number(b.dataset.size);
+    try { localStorage.setItem(SIZE_KEY, String(blockSize)); } catch {}
+    renderSize();
+    loadBlockPage(Math.floor(firstRow / blockSize) + 1);
+  }));
+  renderSize();
+  function renderShow(counts) {
+    document.querySelectorAll('#block-show button').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.show === blockShow));
+      const n = counts ? counts[b.dataset.show] : null;
+      b.querySelector('span').textContent = n == null ? '' : ` ${fmtInt(n)}`;
+    });
+  }
+  document.querySelectorAll('#block-show button').forEach((b) => b.addEventListener('click', () => {
+    blockShow = b.dataset.show;
+    try { localStorage.setItem(SHOW_KEY, blockShow); } catch {}
+    renderShow(null);
+    loadBlockPage(1);
+  }));
+  if (!['chain', 'off', 'all'].includes(blockShow)) blockShow = 'chain';
+  renderShow(null);
+  function renderPager(page, pages, total) {
+    blockPages = pages;
+    $('block-pager').hidden = pages <= 1;
+    const first = (page - 1) * blockSize + 1;
+    $('block-range').textContent = total
+      ? `${fmtInt(first)}–${fmtInt(Math.min(total, page * blockSize))} of ${fmtInt(total)} · page ${page} of ${pages}` : '';
+    $('block-newest').disabled = $('block-newer').disabled = page <= 1;
+    $('block-oldest').disabled = $('block-older').disabled = page >= pages;
+  }
+  async function loadBlockPage(page) {
+    try {
+      const show = blockShow, size = blockSize;
+      const r = await getJson(`api/blocks?page=${page}&size=${size}&show=${show}`);
+      if (show !== blockShow || size !== blockSize) return;  // changed while this was loading
+      blockPage = r.page;
+      renderShow(r.counts);
+      renderBlocks(r.blocks, r.counts.all ? EMPTY[show] : null);
+      renderPager(r.page, r.pages, r.total);
+    } catch {
+      $('block-range').textContent = 'The blocks cannot be read right now.';
+    }
+  }
+  function goToBlockPage(page) {
+    loadBlockPage(Math.min(Math.max(1, page), blockPages));
+  }
+  const EMPTY = { chain: 'None of the blocks found is on the chain.', off: 'Every block found is on the chain.', all: '' };
+  $('block-newest').addEventListener('click', () => goToBlockPage(1));
+  $('block-newer').addEventListener('click', () => goToBlockPage(blockPage - 1));
+  $('block-older').addEventListener('click', () => goToBlockPage(blockPage + 1));
+  $('block-oldest').addEventListener('click', () => goToBlockPage(blockPages));
+
+  const NO_BLOCKS = $('block-rows').textContent.trim();
+  // empty: what an empty filtered list says; null when the pool has found no blocks at all
+  function renderBlocks(blocks, empty) {
+    const brows = blocks.map((b) => {
       const tr = document.createElement('tr');
       const [label, kind] = STATUS[b.status] || [b.status, 'wait'];
       const st = document.createElement('td');
@@ -169,12 +252,20 @@
       );
       return tr;
     });
-    if (brows.length) $('block-rows').replaceChildren(...brows);
+    if (!brows.length) {
+      const tr = document.createElement('tr');
+      const td = cell(empty || NO_BLOCKS, 'muted');
+      td.colSpan = 6;
+      tr.append(td);
+      brows.push(tr);
+    }
+    $('block-rows').replaceChildren(...brows);
   }
 
   async function poll() {
     try {
       render(await getJson('api/state'));
+      if (!$('tab-blocks').hidden) loadBlockPage(blockPage);
       $('updated').textContent = `Updated ${new Date().toLocaleTimeString()}`;
     } catch {
       setPill('bad', 'Offline');
@@ -211,6 +302,7 @@
       $(`tab-${b.dataset.tab}`).hidden = b !== btn;
     });
     if (btn.dataset.tab === 'settings') loadSettings();
+    if (btn.dataset.tab === 'blocks') loadBlockPage(blockPage);
   }));
 
   // Settings
