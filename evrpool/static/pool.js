@@ -116,7 +116,9 @@
     $('reward').textContent = fmtEvr(s.reward);
     const best = s.bestSinceBlock;
     $('best-since').textContent = best ? fmtDiff(best.difficulty) : '–';
-    $('best-pct').textContent = best && s.difficulty ? `${((best.difficulty / s.difficulty) * 100).toPrecision(3)}%` : '–';
+    // Against the difficulty of the share's own job; older records lack it.
+    const bestNet = best && (best.networkDifficulty || s.difficulty);
+    $('best-pct').textContent = bestNet ? `${((best.difficulty / bestNet) * 100).toPrecision(3)}%` : '–';
     $('best-ever').textContent = s.bestEver ? fmtDiff(s.bestEver.difficulty) : '–';
     $('best-by').textContent = best ? best.worker : '–';
 

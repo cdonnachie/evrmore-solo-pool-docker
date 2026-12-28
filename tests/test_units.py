@@ -254,6 +254,13 @@ class BlockPages(unittest.TestCase):
         empty = self.stats().blocks_page(1, 50)
         self.assertEqual((empty["page"], empty["pages"], empty["blocks"]), (1, 1, []))
 
+    def test_best_share_keeps_its_jobs_network_difficulty(self):
+        stats = self.stats()
+        w = stats.worker("addr.rig", "addr")
+        stats.share(w, 0.004, 0.299, True, 100, 0.31)
+        stats.share(w, 0.004, 0.1, True, 109, 0.2867)
+        self.assertEqual((stats.best_since_block["difficulty"], stats.best_since_block["networkDifficulty"]), (0.299, 0.31))
+
     def test_filter_on_and_off_the_chain(self):
         stats = self.stats()
         w = stats.worker("addr.rig", "addr")

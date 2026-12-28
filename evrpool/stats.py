@@ -98,7 +98,8 @@ class Stats:
         w.last_share = now
         w.window.append((now, assigned))
         w.best = max(w.best, actual)
-        record = {"difficulty": actual, "worker": w.name, "height": height, "time": int(now)}
+        # networkDifficulty: the share's own job, since difficulty changes every block
+        record = {"difficulty": actual, "networkDifficulty": net_diff, "worker": w.name, "height": height, "time": int(now)}
         changed = False
         if not self.best_since_block or actual > self.best_since_block["difficulty"]:
             self.best_since_block = record
