@@ -183,6 +183,8 @@ class Session:
         self.worker.software = self.software
         if self.worker.connections == 0:
             self.worker.active_since = time.time()
+            # A new run: shares from before it would be divided by its short span
+            self.worker.window.clear()
         self.worker.connections += 1
         # "d=0.5" in the password asks for a starting difficulty
         start = self.pool.settings.start_difficulty()
