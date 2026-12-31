@@ -64,6 +64,18 @@ class History:
         except OSError as e:
             log.warning("Could not save %s: %s", self.path, e)
 
+    def averages(self, spans=(3600, 6 * 3600, 86400)) -> dict:
+        """Pool hashrate over each span, counting only the time the pool was running; None when
+        there are no shares in it. The span starts on a 5-minute step, so it is up to 5 minutes longer."""
+        now = time.time()
+        out = {}
+        for span in spans:
+            start = int(now - span) // STEP * STEP
+            work = sum(w[0] for t, s in self.steps.items() if t >= start for w in s["w"].values())
+            seconds = self._covered(start, now)
+            out[span] = work * 2**32 / seconds if work and seconds >= 60 else None
+        return out
+
     def series(self, range_name: str) -> dict:
         span, bucket = RANGES.get(range_name, RANGES["24h"])
         end = (int(time.time()) // bucket + 1) * bucket  # the current bucket, still filling

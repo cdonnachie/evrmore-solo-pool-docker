@@ -303,6 +303,23 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(last["net"], 9e6)
         self.assertGreater(last["other"], 0)
 
+    def test_averages_count_only_running_time(self):
+        import time
+        from evrpool.history import History, STEP
+        h = History(os.path.join(tempfile.mkdtemp(), "h.json"))
+        now = time.time()
+        h.runs = [[now - 2 * 3600, now]]  # up for the last 2 hours only
+        h.record("addr.rig", 1000.0, 1000.0, True, None)
+        old = int(now - 1.5 * 3600) // STEP * STEP
+        h.steps[old] = {"net": None, "w": {"addr.rig": [5000.0, 1, 0, 1.0]}}
+        a = h.averages()
+        start = int(now - 3600) // STEP * STEP
+        self.assertAlmostEqual(a[3600], 1000.0 * 2**32 / (now - start), delta=a[3600] * 0.01)
+        # 6 h and 24 h divide by the 2 hours the pool ran, not the whole span
+        self.assertAlmostEqual(a[6 * 3600], 6000.0 * 2**32 / 7200, delta=a[6 * 3600] * 0.01)
+        self.assertEqual(a[6 * 3600], a[86400])
+        self.assertIsNone(History(os.path.join(tempfile.mkdtemp(), "e.json")).averages()[3600])
+
 
 if __name__ == "__main__":
     unittest.main()

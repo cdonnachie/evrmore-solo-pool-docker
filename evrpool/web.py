@@ -95,6 +95,7 @@ class Web:
             "transactions": len(job.txs) if job else None,
             "spacing": 60,
             "name": p.settings.values["name"],
+            "hashrateAverages": {f"{s // 3600}h": v for s, v in p.history.averages().items()},
             **summary,
         })
 
