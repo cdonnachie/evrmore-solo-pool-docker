@@ -283,6 +283,21 @@ class BlockPages(unittest.TestCase):
             stats.block(w, h, "%064x" % h, 100, status, None)
         self.assertEqual(stats.summary(0)["earned"], {"pending": 100, "mature": 200})
 
+    def test_blocks_by_worker(self):
+        stats = self.stats()
+        a, b = stats.worker("addr.a", "addr"), stats.worker("addr.b", "addr")
+        a.connections = b.connections = 1
+        for h, (w, status) in enumerate([(a, "mature"), (a, "pending"), (b, "mature"), (b, "stale"), (a, "orphaned")]):
+            stats.block(w, h, "%064x" % h, 100, status, None)
+        stats.blocks[-1]["time"] -= 2 * 86400  # the first block found, two days ago
+        now = stats.blocks[0]["time"]
+        rows = stats.blocks_by_worker(now)
+        self.assertEqual([r["worker"] for r in rows], ["addr.a", "addr.b"])
+        self.assertEqual(rows[0]["counts"], {"1h": 1, "6h": 1, "12h": 1, "24h": 1, "7d": 2, "all": 2})
+        self.assertEqual((rows[0]["earned"], rows[1]["counts"]["all"]), (200, 1))
+        self.assertEqual({w["name"]: w["blocks"] for w in stats.summary(now)["workers"]}, {"addr.a": 2, "addr.b": 1})
+
+
 
 class HistoryTests(unittest.TestCase):
     def test_series_and_reload(self):

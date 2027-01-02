@@ -75,8 +75,8 @@
     <section class="card panel" id="tab-workers">
       <div class="scroll">
         <table class="peers">
-          <thead><tr><th>Worker</th><th>Miner</th><th class="num">Hashrate</th><th class="num">Difficulty</th><th class="num">Accepted</th><th class="num">Rejected</th><th class="num">Best share</th><th class="num">Last share</th></tr></thead>
-          <tbody id="worker-rows"><tr><td colspan="8" class="muted">No miners yet. Connect one with the details above.</td></tr></tbody>
+          <thead><tr><th>Worker</th><th>Miner</th><th class="num">Hashrate</th><th class="num">Difficulty</th><th class="num">Accepted</th><th class="num">Rejected</th><th class="num">Best share</th><th class="num">Last share</th><th class="num" title="Blocks on the chain, all time">Blocks</th></tr></thead>
+          <tbody id="worker-rows"><tr><td colspan="9" class="muted">No miners yet. Connect one with the details above.</td></tr></tbody>
         </table>
       </div>
     </section>
@@ -109,6 +109,15 @@
     </section>
 
     <section class="card panel" id="tab-blocks" hidden>
+      <div class="by-worker" id="by-worker" hidden>
+        <h2>By worker <span class="muted small">blocks on the chain</span></h2>
+        <div class="scroll">
+          <table class="peers">
+            <thead><tr><th>Worker</th><th class="num">1 h</th><th class="num">6 h</th><th class="num">12 h</th><th class="num">24 h</th><th class="num">7 days</th><th class="num">All</th><th class="num">Earned</th><th class="num">Last</th></tr></thead>
+            <tbody id="by-worker-rows"></tbody>
+          </table>
+        </div>
+      </div>
       <div class="block-bar">
         <div class="seg" id="block-show" role="group" aria-label="Which blocks to show">
           <button data-show="chain" aria-pressed="true" title="Confirming and mature">On the chain<span></span></button><button data-show="off" aria-pressed="false" title="Stale, orphaned and rejected: another block at the same height won, or the node refused it">Off the chain<span></span></button><button data-show="all" aria-pressed="false">All<span></span></button>

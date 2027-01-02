@@ -163,14 +163,34 @@ class Stats:
         return {"blocks": blocks[start:start + size], "page": page, "pages": pages, "size": size,
                 "total": len(blocks), "show": show, "counts": counts}
 
+    def blocks_by_worker(self, now: float) -> list[dict]:
+        """Blocks on the chain per worker over the last hour, 6, 12 and 24 hours, 7 days and all
+        time, most blocks first."""
+        spans = {"1h": 3600, "6h": 6 * 3600, "12h": 12 * 3600, "24h": 86400, "7d": 7 * 86400}
+        rows: dict[str, dict] = {}
+        for b in self.blocks:
+            if b["status"] not in ON_CHAIN:
+                continue
+            r = rows.setdefault(b["worker"], {"worker": b["worker"], "address": b["address"],
+                                              "counts": {k: 0 for k in [*spans, "all"]}, "earned": 0, "last": 0})
+            r["counts"]["all"] += 1
+            r["earned"] += b["value"]
+            r["last"] = max(r["last"], b["time"])
+            for k, s in spans.items():
+                if now - b["time"] < s:
+                    r["counts"][k] += 1
+        return sorted(rows.values(), key=lambda r: (-r["counts"]["all"], r["worker"]))
+
     def summary(self, now: float) -> dict:
         live = [w for w in self.workers.values() if w.connections > 0]
+        by_worker = self.blocks_by_worker(now)
+        found = {r["worker"]: r["counts"]["all"] for r in by_worker}
         recent = [w for w in self.workers.values() if w.connections == 0 and now - w.disconnected_at < 86400]
         row = lambda w: {
             "name": w.name, "address": w.address, "software": w.software, "difficulty": w.difficulty,
             "hashrate": w.hashrate(now), "accepted": w.accepted, "rejected": w.rejected, "best": w.best,
             "lastShare": int(w.last_share) or None, "since": int(w.first_seen), "online": w.connections > 0,
-            "disconnectedAt": int(w.disconnected_at) or None,
+            "disconnectedAt": int(w.disconnected_at) or None, "blocks": found.get(w.name, 0),
         }
         return {
             "workers": [row(w) for w in sorted(live, key=lambda w: w.name)]
@@ -183,6 +203,7 @@ class Stats:
             # The list is cut to the latest 50; the count covers every block on the chain
             "blocks": self.blocks[:50],
             "blocksFound": sum(b["status"] in ON_CHAIN for b in self.blocks),
+            "blocksByWorker": by_worker,
             "earned": {s: sum(b["value"] for b in self.blocks if b["status"] == s) for s in ON_CHAIN},
             "started": int(self.started),
         }
